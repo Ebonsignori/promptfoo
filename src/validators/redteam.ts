@@ -28,6 +28,7 @@ import { isJavascriptFile } from '../util/fileExtensions';
 import { ProviderSchema } from '../validators/providers';
 
 import type { FrameworkComplianceId, Plugin, Strategy } from '../redteam/constants';
+import { InputsSchema } from '../redteam/types';
 import type { RedteamFileConfig, RedteamPluginObject, RedteamStrategy } from '../redteam/types';
 
 const TracingConfigSchema: z.ZodType<any> = z.lazy(() =>
@@ -233,6 +234,9 @@ export const RedteamConfigSchema = z
       .describe(
         "Variable to inject. Can be a string or array of strings. If string, it's transformed to an array. Inferred from the prompts by default.",
       ),
+    inputs: InputsSchema.optional().describe(
+      'Multi-variable inputs for test case generation. Keys are variable names, values are descriptions. When specified, the first key becomes the primary injectVar.',
+    ),
     purpose: z
       .string()
       .optional()
@@ -516,6 +520,7 @@ export const RedteamConfigSchema = z
       ...(data.delay ? { delay: data.delay } : {}),
       ...(data.entities ? { entities: data.entities } : {}),
       ...(data.injectVar ? { injectVar: data.injectVar } : {}),
+      ...(data.inputs ? { inputs: data.inputs } : {}),
       ...(data.language ? { language: data.language } : {}),
       ...(data.provider ? { provider: data.provider } : {}),
       ...(data.purpose ? { purpose: data.purpose } : {}),
